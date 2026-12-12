@@ -123,7 +123,7 @@ export function RealtimeRoomScreen({
     }
   };
 
-  const openConnection = (reconnectMode: boolean) => {
+  const openConnection = async (reconnectMode: boolean) => {
     const httpUrl = normalizeServerHttpUrl(serverUrl);
     if (!httpUrl) {
       setErrorText('실시간 서버 주소를 입력해주세요.');
@@ -141,6 +141,16 @@ export function RealtimeRoomScreen({
     cleanupSocket();
     setErrorText('');
     setConnecting(true);
+
+    // Wake up Render free-tier instance cleanly over HTTP before WebSocket upgrade
+    if (!reconnectMode && /^https?:\/\//i.test(httpUrl)) {
+      try {
+        await fetch(`${httpUrl}/health`);
+      } catch {
+        // Proceed to WebSocket attempt even if health ping fails
+      }
+      if (manualCloseRef.current) return;
+    }
 
     const wsUrl = toWebSocketUrl(httpUrl);
     const socket = new WebSocket(wsUrl);
@@ -332,14 +342,14 @@ export function RealtimeRoomScreen({
               style={styles.input}
               value={serverUrl}
               onChangeText={setServerUrl}
-              placeholder="http://192.168.0.244:3000 또는 https://..."
+              placeholder="https://bang-assistant-realtime.onrender.com"
               placeholderTextColor={COLORS.textDim}
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="url"
             />
             <Text style={styles.helperText}>
-              같은 Wi-Fi에서는 PC 주소(기본값)로 바로 테스트할 수 있고, 외부 5G 모임에서는 Render 등에 무료 배포한 https 주소를 입력하면 됩니다.
+              기본 클라우드 서버가 설정되어 있어 와이파이 없이 5G에서도 바로 작동합니다. (오랜만에 처음 연결할 때는 무료 서버가 깨어나는 데 15~30초 정도 걸릴 수 있어요.)
             </Text>
 
             {errorText ? (
@@ -354,7 +364,7 @@ export function RealtimeRoomScreen({
               onPress={() => openConnection(false)}
             >
               <Text style={styles.primaryBtnText}>
-                {connecting ? '서버 연결 중...' : '🚀 실시간 방 만들기'}
+                {connecting ? '서버 깨우는 중... (최대 30초)' : '🚀 실시간 방 만들기'}
               </Text>
             </Pressable>
           </View>

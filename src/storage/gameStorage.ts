@@ -45,7 +45,8 @@ export interface ActiveGame {
 
 const SETUP_KEY = 'bang_native_setup_v1';
 const GAME_KEY = 'bang_native_game_v1';
-export const DEFAULT_REALTIME_SERVER_URL = 'http://192.168.0.244:3000';
+export const DEFAULT_REALTIME_SERVER_URL = 'https://bang-assistant-realtime.onrender.com';
+export const DEFAULT_WEB_PEEK_BASE_URL = 'https://haun7967-dot.github.io/bang-assistant/';
 
 export function createDefaultSetup(): SetupState {
   const count = 9;
@@ -65,7 +66,7 @@ export function createDefaultSetup(): SetupState {
       enablePin: true,
       autoRevealSheriff: true
     },
-    webPeekBaseUrl: '',
+    webPeekBaseUrl: DEFAULT_WEB_PEEK_BASE_URL,
     realtimeServerUrl: DEFAULT_REALTIME_SERVER_URL,
     realtimeHostName: '방장',
     realtimeHostPlaying: true
@@ -82,6 +83,11 @@ export async function loadSetup(): Promise<SetupState> {
     const names: string[] = Array.isArray(parsed.names) ? parsed.names.slice(0, count) : [];
     while (names.length < count) names.push(`${names.length + 1}번`);
     const preset = getRecommendedPreset(count);
+
+    const savedWebPeek = typeof parsed.webPeekBaseUrl === 'string' ? parsed.webPeekBaseUrl.trim() : '';
+    const savedRealtime = typeof parsed.realtimeServerUrl === 'string' ? parsed.realtimeServerUrl.trim() : '';
+    const isOldLocalRealtime = /^http:\/\/192\.168\.0\.244(?::\d+)?\/?$/i.test(savedRealtime);
+
     return {
       mode: parsed.mode === 'pass' ? 'pass' : 'qr',
       playerCount: count,
@@ -97,11 +103,9 @@ export async function loadSetup(): Promise<SetupState> {
         enablePin: parsed.options?.enablePin ?? true,
         autoRevealSheriff: parsed.options?.autoRevealSheriff ?? true
       },
-      webPeekBaseUrl: typeof parsed.webPeekBaseUrl === 'string' ? parsed.webPeekBaseUrl : '',
+      webPeekBaseUrl: savedWebPeek || DEFAULT_WEB_PEEK_BASE_URL,
       realtimeServerUrl:
-        typeof parsed.realtimeServerUrl === 'string' && parsed.realtimeServerUrl.trim()
-          ? parsed.realtimeServerUrl
-          : DEFAULT_REALTIME_SERVER_URL,
+        savedRealtime && !isOldLocalRealtime ? savedRealtime : DEFAULT_REALTIME_SERVER_URL,
       realtimeHostName:
         typeof parsed.realtimeHostName === 'string' && parsed.realtimeHostName.trim()
           ? parsed.realtimeHostName
