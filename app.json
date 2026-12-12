@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Bang! 도우미",
+    "slug": "bang-assistant",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#14100d",
+    "newArchEnabled": false,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.bangassistant.app"
+    },
+    "android": {
+      "package": "com.bangassistant.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1c1510"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}

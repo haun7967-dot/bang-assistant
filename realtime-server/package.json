@@ -1,0 +1,12 @@
+{
+  "name": "bang-assistant-realtime-server",
+  "version": "1.0.0",
+  "description": "Bang! Assistant real-time WebSocket room server & guest mobile web client",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
